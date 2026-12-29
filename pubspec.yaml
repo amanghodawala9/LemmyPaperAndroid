@@ -1,0 +1,43 @@
+name: lemmy_paper
+description: "A Lemmy client that reads like a printed paper."
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Material widgets ship outside the Flutter SDK since the material/cupertino split.
+  material_ui: ^1.1.0
+
+  # State and networking
+  flutter_riverpod: ^3.5.0
+  dio: ^5.12.0
+
+  # Persistence: preferences hold accounts and settings, Hive holds the offline cache
+  shared_preferences: ^2.5.6
+  hive_ce_flutter: ^2.8.0
+
+  # Presentation
+  google_fonts: ^9.0.0
+  lucide_icons_flutter: ^4.0.5
+  cached_network_image: ^4.1.2
+  flutter_markdown_plus: ^2.0.2
+  markdown: ^7.4.0
+
+  # Platform
+  image_picker: ^1.2.4
+  url_launcher: ^6.3.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    # google_fonts looks here before the network, so type renders offline.
+    - assets/google_fonts/

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Matches the page colour in lib/theme/paper_palette.dart. -->
+    <color name="paper">#2A2119</color>
+    <color name="icon_background">#E9DFC9</color>
+</resources>
