@@ -6,6 +6,7 @@ import '../providers/session_provider.dart';
 import '../services/api_exception.dart';
 import '../theme/app_theme.dart';
 import '../utils/instance_host.dart';
+import '../widgets/masthead.dart';
 import '../widgets/paper_card.dart';
 import '../widgets/paper_scaffold.dart';
 import '../widgets/ruled_line.dart';
@@ -120,11 +121,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (widget.isRoot) ...[
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text('The Lemmy Paper', style: type.displayMedium),
-                    ),
-                    const SizedBox(height: 10),
+                    const Masthead(caption: 'Fresh from the fediverse'),
                     RuledLine.double(color: paper.inkSoft),
                     const SizedBox(height: 24),
                   ],

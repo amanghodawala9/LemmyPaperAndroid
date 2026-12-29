@@ -16,6 +16,8 @@ class PaperPalette extends ThemeExtension<PaperPalette> {
     required this.stampRed,
     required this.stampBlue,
     required this.shadow,
+    required this.print,
+    required this.tape,
     required this.grain,
   });
 
@@ -40,12 +42,16 @@ class PaperPalette extends ThemeExtension<PaperPalette> {
   final Color stampBlue;
   final Color shadow;
 
+  /// The border of a photograph.
+  final Color print;
+  final Color tape;
+
   /// Grain strength, from 0 to 1.
   final double grain;
 
   static const light = PaperPalette(
     paper: Color(0xFFF5F0E6),
-    raised: Color(0xFFFCF8EF),
+    raised: Color(0xFFFDFAF3),
     sunken: Color(0xFFECE4D4),
     ink: Color(0xFF2B2B2B),
     inkSoft: Color(0xFF51493F),
@@ -54,7 +60,9 @@ class PaperPalette extends ThemeExtension<PaperPalette> {
     sepia: Color(0xFF7A5230),
     stampRed: Color(0xFF9B3A2E),
     stampBlue: Color(0xFF35557A),
-    shadow: Color(0x33574632),
+    shadow: Color(0x38574632),
+    print: Color(0xFFFFFFFF),
+    tape: Color(0x99DCC78F),
     grain: 0.55,
   );
 
@@ -69,7 +77,9 @@ class PaperPalette extends ThemeExtension<PaperPalette> {
     sepia: Color(0xFFD0A36F),
     stampRed: Color(0xFFD08370),
     stampBlue: Color(0xFF9AB4D0),
-    shadow: Color(0x66000000),
+    shadow: Color(0x73000000),
+    print: Color(0xFFD9CDB6),
+    tape: Color(0x8C9A8255),
     grain: 0.4,
   );
 
@@ -86,6 +96,8 @@ class PaperPalette extends ThemeExtension<PaperPalette> {
     stampRed: stampRed,
     stampBlue: stampBlue,
     shadow: shadow,
+    print: print,
+    tape: tape,
     grain: grain ?? this.grain,
   );
 
@@ -105,6 +117,8 @@ class PaperPalette extends ThemeExtension<PaperPalette> {
       stampRed: mix(stampRed, other.stampRed),
       stampBlue: mix(stampBlue, other.stampBlue),
       shadow: mix(shadow, other.shadow),
+      print: mix(print, other.print),
+      tape: mix(tape, other.tape),
       grain: grain + (other.grain - grain) * t,
     );
   }

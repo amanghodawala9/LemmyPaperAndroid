@@ -7,6 +7,7 @@ import '../providers/paged_notifier.dart';
 import '../theme/app_theme.dart';
 import '../utils/navigation.dart';
 import 'notices.dart';
+import 'skeletons.dart';
 import 'stamps.dart';
 
 /// Endless list over a [PagedNotifier]: first load, empty, error, pull to
@@ -21,8 +22,10 @@ class PagedListView<T> extends StatefulWidget {
     required this.emptyTitle,
     this.emptyMessage,
     this.header,
-    this.padding = const EdgeInsets.fromLTRB(12, 12, 12, 96),
-    this.separator = const SizedBox(height: 12),
+    this.pinned,
+    this.stories = true,
+    this.padding = const EdgeInsets.fromLTRB(16, 16, 16, 104),
+    this.separator = const SizedBox(height: 16),
   });
 
   final AsyncValue<PagedState<T>> value;
@@ -34,6 +37,12 @@ class PagedListView<T> extends StatefulWidget {
 
   /// Scrolls with the list and stays visible in every state.
   final Widget? header;
+
+  /// Follows the header and stays at the top while the list scrolls.
+  final Widget? pinned;
+
+  /// Whether rows are cards or directory lines. Picks the loading skeleton.
+  final bool stories;
   final EdgeInsets padding;
   final Widget separator;
 
@@ -66,12 +75,19 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
 
     final Widget body;
     if (page == null) {
-      body = SliverFillRemaining(
-        hasScrollBody: false,
-        child: value.hasError && !value.isLoading
-            ? ErrorNotice(error: value.error!, onRetry: onRefresh)
-            : const InkLoader(),
-      );
+      body = value.hasError && !value.isLoading
+          ? SliverFillRemaining(
+              hasScrollBody: false,
+              child: ErrorNotice(error: value.error!, onRetry: onRefresh),
+            )
+          : SliverPadding(
+              padding: widget.padding,
+              sliver: SliverToBoxAdapter(
+                child: widget.stories
+                    ? const StorySkeletons()
+                    : const RowSkeletons(),
+              ),
+            );
     } else if (page.items.isEmpty) {
       body = SliverFillRemaining(
         hasScrollBody: false,
@@ -114,6 +130,7 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             if (header != null) SliverToBoxAdapter(child: header),
+            if (widget.pinned != null) PinnedHeaderSliver(child: widget.pinned),
             if (page?.storedAt case final storedAt?)
               SliverToBoxAdapter(child: StaleBanner(storedAt: storedAt)),
             body,

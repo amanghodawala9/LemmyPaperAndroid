@@ -9,6 +9,7 @@ import '../utils/actions.dart';
 import '../utils/format.dart';
 import '../utils/navigation.dart';
 import 'paper_card.dart';
+import 'paper_image.dart';
 import 'paper_markdown.dart';
 import 'stamps.dart';
 
@@ -105,23 +106,39 @@ class CommentTile extends ConsumerWidget {
             child: InkWell(
               onTap: onToggle,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(8, 11, 8, 5),
+                padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
                 child: Row(
                   children: [
                     Expanded(
                       child: Wrap(
                         spacing: 8,
-                        runSpacing: 4,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          GestureDetector(
+                          InkWell(
                             onTap: () =>
                                 openProfile(context, view.creator.handle),
-                            child: Text(
-                              view.creator.title,
-                              style: context.type.labelLarge!.copyWith(
-                                fontSize: 16,
-                                color: paper.sepia,
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(minHeight: 48),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Portrait(
+                                    name: view.creator.title,
+                                    url: view.creator.avatar,
+                                    size: 28,
+                                  ),
+                                  const SizedBox(width: 9),
+                                  Flexible(
+                                    child: Text(
+                                      view.creator.title,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: context.type.labelLarge!.copyWith(
+                                        color: paper.sepia,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ),

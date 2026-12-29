@@ -10,7 +10,7 @@ export 'paper_palette.dart';
 
 /// Central theme: palette, type and component styling.
 ///
-/// Libre Baskerville sets headlines, Crimson Pro sets everything you read, and
+/// Playfair Display sets headlines, Crimson Pro sets everything you read, and
 /// Special Elite (a typewriter face) is kept for stamps.
 abstract final class AppTheme {
   static final ThemeData light = _build(PaperPalette.light, Brightness.light);
@@ -52,31 +52,32 @@ abstract final class AppTheme {
 
   static TextTheme _type(PaperPalette p) {
     TextStyle head(double size, {FontWeight weight = FontWeight.w700}) =>
-        GoogleFonts.libreBaskerville(
+        GoogleFonts.playfairDisplay(
           fontSize: size,
-          height: 1.32,
+          height: 1.2,
+          letterSpacing: size > 24 ? -0.4 : 0,
           fontWeight: weight,
           color: p.ink,
         );
     TextStyle body(double size, {Color? color, FontWeight? weight}) =>
         GoogleFonts.crimsonPro(
           fontSize: size,
-          height: 1.4,
+          height: 1.48,
           fontWeight: weight ?? FontWeight.w400,
           color: color ?? p.ink,
         );
     // Crimson Pro runs small, so body sizes sit above the Material defaults.
     return TextTheme(
-      displayLarge: head(38),
-      displayMedium: head(33),
-      displaySmall: head(28),
-      headlineLarge: head(25),
-      headlineMedium: head(22),
-      headlineSmall: head(19),
-      titleLarge: head(18),
-      titleMedium: head(15.5),
-      titleSmall: head(14),
-      bodyLarge: body(18.5),
+      displayLarge: head(46, weight: FontWeight.w900),
+      displayMedium: head(40, weight: FontWeight.w900),
+      displaySmall: head(33, weight: FontWeight.w900),
+      headlineLarge: head(31),
+      headlineMedium: head(27),
+      headlineSmall: head(22.5),
+      titleLarge: head(20.5),
+      titleMedium: head(17.5),
+      titleSmall: head(16),
+      bodyLarge: body(19),
       bodyMedium: body(17),
       bodySmall: body(15, color: p.inkFaint),
       labelLarge: body(17, weight: FontWeight.w600),

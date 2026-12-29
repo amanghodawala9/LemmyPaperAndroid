@@ -35,10 +35,31 @@ class _HomeShellState extends State<HomeShell> {
     OwnProfileScreen(),
   ];
 
-  void _select(int i) => setState(() {
-    _index = i;
-    _visited.add(i);
-  });
+  /// One per section, so tapping the open section can scroll it to the top.
+  final _scrolls = List.generate(_screens.length, (_) => ScrollController());
+
+  @override
+  void dispose() {
+    for (final c in _scrolls) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  void _select(int i) {
+    final scroll = _scrolls[i];
+    if (i == _index && scroll.hasClients) {
+      scroll.animateTo(
+        0,
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeOutCubic,
+      );
+    }
+    setState(() {
+      _index = i;
+      _visited.add(i);
+    });
+  }
 
   @override
   Widget build(BuildContext context) => PopScope(
@@ -52,7 +73,13 @@ class _HomeShellState extends State<HomeShell> {
         index: _index,
         children: [
           for (var i = 0; i < _screens.length; i++)
-            _visited.contains(i) ? _screens[i] : const SizedBox.shrink(),
+            if (_visited.contains(i))
+              PrimaryScrollController(
+                controller: _scrolls[i],
+                child: _screens[i],
+              )
+            else
+              const SizedBox.shrink(),
         ],
       ),
       bottomNavigationBar: _NavBar(index: _index, onSelect: _select),
@@ -87,13 +114,21 @@ class _NavBar extends StatelessWidget {
                       child: InkWell(
                         onTap: () => onSelect(i),
                         child: Padding(
-                          padding: const EdgeInsets.fromLTRB(2, 10, 2, 8),
+                          padding: const EdgeInsets.fromLTRB(2, 0, 2, 9),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
+                              AnimatedContainer(
+                                duration: const Duration(milliseconds: 180),
+                                curve: Curves.easeOut,
+                                height: 3,
+                                width: i == index ? 34 : 0,
+                                color: paper.stampRed,
+                              ),
+                              const SizedBox(height: 9),
                               Icon(
                                 icon,
-                                size: 21,
+                                size: 22,
                                 color: i == index
                                     ? paper.stampRed
                                     : paper.inkFaint,

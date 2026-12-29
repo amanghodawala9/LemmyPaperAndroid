@@ -10,16 +10,19 @@ import '../providers/overlay_provider.dart';
 import '../providers/post_detail_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/actions.dart';
+import '../utils/format.dart';
 import '../utils/navigation.dart';
 import '../widgets/choice_menu.dart';
 import '../widgets/comment_tile.dart';
 import '../widgets/notices.dart';
-import '../widgets/paper_card.dart';
+import '../widgets/drop_cap.dart';
 import '../widgets/paper_image.dart';
 import '../widgets/paper_markdown.dart';
 import '../widgets/paper_scaffold.dart';
+import '../widgets/photo_print.dart';
 import '../widgets/post_card.dart';
 import '../widgets/ruled_line.dart';
+import '../widgets/skeletons.dart';
 import '../widgets/stamps.dart';
 import 'compose_comment_screen.dart';
 
@@ -84,7 +87,13 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
     }
 
     return PaperScaffold(
-      title: view.community.title,
+      titleWidget: InkWell(
+        onTap: () => openCommunity(context, view.community.handle),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Text(view.community.title, overflow: TextOverflow.ellipsis),
+        ),
+      ),
       actions: [
         if (view.post.apId.isNotEmpty)
           IconButton(
@@ -93,6 +102,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
             onPressed: () => openLink(context, view.post.apId),
           ),
       ],
+      bottomBar: view.post.locked ? null : _ReplyBar(onTap: () => reply()),
       body: RefreshIndicator(
         onRefresh: refresh,
         color: context.paper.sepia,
@@ -102,19 +112,21 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
           slivers: [
             if (comments.value?.storedAt case final storedAt?)
               SliverToBoxAdapter(child: StaleBanner(storedAt: storedAt)),
+            SliverToBoxAdapter(child: _Article(view: view)),
             SliverToBoxAdapter(
-              child: _Article(
-                view: view,
-                onReply: view.post.locked ? null : reply,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+                child: RuledLine.double(color: context.paper.inkSoft),
               ),
             ),
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 8, 4),
+                padding: const EdgeInsets.fromLTRB(20, 8, 12, 4),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Letters', style: context.type.titleLarge),
+                    Expanded(
+                      child: Text('Letters', style: context.type.headlineSmall),
+                    ),
                     ChoiceMenu(
                       tooltip: 'Sort comments',
                       icon: LucideIcons.arrowUpDown,
@@ -127,7 +139,6 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                 ),
               ),
             ),
-            const SliverToBoxAdapter(child: RuledLine(indent: 16)),
             _thread(comments, query, view, reply, refresh),
             const SliverToBoxAdapter(child: SizedBox(height: 48)),
           ],
@@ -148,7 +159,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
       return SliverToBoxAdapter(
         child: async.hasError && !async.isLoading
             ? ErrorNotice(error: async.error!, onRetry: retry)
-            : const InkLoader(label: 'Loading comments'),
+            : const RowSkeletons(count: 4),
       );
     }
     if (state.comments.isEmpty) {
@@ -167,7 +178,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
       exhausted: state.exhausted,
     );
     return SliverPadding(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       sliver: SliverList.builder(
         itemCount: rows.length,
         itemBuilder: (context, i) {
@@ -216,54 +227,164 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
 }
 
 class _Article extends StatelessWidget {
-  const _Article({required this.view, required this.onReply});
-
+  const _Article({required this.view});
   final PostView view;
-  final VoidCallback? onReply;
 
   @override
   Widget build(BuildContext context) {
     final post = view.post;
     final paper = context.paper;
-    return PaperCard(
-      deckled: true,
-      seed: post.id,
-      margin: const EdgeInsets.all(12),
-      padding: const EdgeInsets.fromLTRB(18, 12, 18, 2),
+    final type = context.type;
+    final author = view.creator;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PostByline(view: view, showAuthor: true, linked: true),
-          const SizedBox(height: 4),
-          Text(post.name, style: context.type.headlineMedium),
+          PostStamps(post: post),
+          if (post.isPinned || post.locked || post.nsfw)
+            const SizedBox(height: 10),
+          Text(post.name, style: type.headlineLarge),
+          const SizedBox(height: 8),
+          InkWell(
+            onTap: () => openProfile(context, author.handle),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Row(
+                children: [
+                  Portrait(name: author.title, url: author.avatar, size: 38),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'By ${author.title}',
+                          style: type.labelLarge!.copyWith(
+                            color: paper.sepia,
+                            height: 1.25,
+                          ),
+                        ),
+                        Text(
+                          '${timeAgo(post.published)}'
+                          '${post.updated == null ? '' : ', edited'}',
+                          style: type.bodySmall!.copyWith(height: 1.25),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          const RuledLine(),
           if (post.isImage) ...[
-            const SizedBox(height: 14),
-            _ArticleImage(post: post),
+            const SizedBox(height: 22),
+            PhotoPrint(
+              seed: post.id,
+              child: _ArticleImage(post: post),
+            ),
           ] else if (post.url != null) ...[
-            const SizedBox(height: 14),
+            const SizedBox(height: 18),
             _LinkSlip(post: post),
           ],
           if (post.body?.trim().isNotEmpty ?? false) ...[
-            const SizedBox(height: 14),
-            PaperMarkdown(post.body!),
+            const SizedBox(height: 18),
+            _Body(post.body!.trim()),
           ],
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           const RuledLine(),
-          PostActions(
-            view: view,
-            trailing: onReply == null
-                ? null
-                : TextButton.icon(
-                    onPressed: onReply,
-                    icon: Icon(
-                      LucideIcons.penLine,
-                      size: 17,
-                      color: paper.sepia,
-                    ),
-                    label: const Text('Comment'),
-                  ),
-          ),
+          PostActions(view: view),
+          const RuledLine(),
         ],
+      ),
+    );
+  }
+}
+
+/// The text, with a drop cap when it opens with a plain paragraph.
+class _Body extends StatelessWidget {
+  const _Body(this.source);
+  final String source;
+
+  /// Anything Markdown would treat specially, bare links included.
+  static final _markup = RegExp(r'[*_`~\[\]<>|\\!#:]|\n');
+
+  @override
+  Widget build(BuildContext context) {
+    final text = source.replaceAll('\r\n', '\n');
+    final end = text.indexOf(RegExp(r'\n\s*\n'));
+    final first = end < 0 ? text : text.substring(0, end);
+    if (!DropCapText.suits(first) || first.contains(_markup)) {
+      return PaperMarkdown(text);
+    }
+    final rest = end < 0 ? '' : text.substring(end).trim();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        DropCapText(first, style: context.type.bodyLarge!),
+        if (rest.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          PaperMarkdown(rest),
+        ],
+      ],
+    );
+  }
+}
+
+/// Keeps commenting in thumb's reach however long the thread is.
+class _ReplyBar extends StatelessWidget {
+  const _ReplyBar({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final paper = context.paper;
+    return Material(
+      color: paper.sunken,
+      child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const RuledLine(),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Material(
+                color: paper.raised,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppTheme.cornerRadius),
+                  side: BorderSide(color: paper.rule),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: onTap,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(LucideIcons.penLine, size: 18, color: paper.sepia),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            'Add a comment',
+                            style: context.type.bodyMedium!.copyWith(
+                              color: paper.inkFaint,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

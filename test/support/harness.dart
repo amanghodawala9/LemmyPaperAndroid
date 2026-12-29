@@ -9,6 +9,7 @@ import 'package:lemmy_paper/app.dart';
 import 'package:lemmy_paper/models/account.dart';
 import 'package:lemmy_paper/providers/core_providers.dart';
 import 'package:lemmy_paper/services/cache_service.dart';
+import 'package:lemmy_paper/theme/app_theme.dart';
 import 'package:lemmy_paper/widgets/paper_texture.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -52,9 +53,10 @@ Future<SharedPreferences> pumpApp(
   List<Account> accounts = const [ada],
   MemoryCache? cache,
   Map<String, Object> prefs = const {},
+  Size? size,
 }) async {
   tester.view
-    ..physicalSize = const Size(1080, 2280)
+    ..physicalSize = size == null ? const Size(1080, 2280) : size * 2.625
     ..devicePixelRatio = 2.625;
   addTearDown(tester.view.reset);
   GoogleFonts.config.allowRuntimeFetching = false;
@@ -66,6 +68,10 @@ Future<SharedPreferences> pumpApp(
     ...prefs,
   });
   final store = await SharedPreferences.getInstance();
+  // Fonts load on first use, and a late one would outlive the test.
+  AppTheme.light;
+  AppTheme.stamp(Colors.black);
+  await tester.runAsync(GoogleFonts.pendingFonts);
   await tester.runAsync(PaperTexture.warmUp);
   await tester.pumpWidget(
     ProviderScope(
@@ -78,8 +84,6 @@ Future<SharedPreferences> pumpApp(
       child: const LemmyPaperApp(),
     ),
   );
-  // Bundled fonts load on first use. Finish that inside the test.
-  await tester.runAsync(GoogleFonts.pendingFonts);
   await tester.pumpAndSettle();
   return store;
 }

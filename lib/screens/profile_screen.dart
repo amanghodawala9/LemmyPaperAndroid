@@ -13,10 +13,13 @@ import '../utils/navigation.dart';
 import '../widgets/comment_tile.dart';
 import '../widgets/notices.dart';
 import '../widgets/paged_list_view.dart';
+import '../widgets/figure_row.dart';
+import '../widgets/paper_card.dart';
 import '../widgets/paper_image.dart';
 import '../widgets/paper_markdown.dart';
 import '../widgets/paper_scaffold.dart';
 import '../widgets/post_card.dart';
+import '../widgets/ruled_line.dart';
 import '../widgets/stamps.dart';
 import 'accounts_screen.dart';
 
@@ -158,27 +161,22 @@ class _PersonHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final person = view.person;
     final joined = person.published?.toLocal();
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 18, 16, 6),
+    return PaperCard(
+      margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Portrait(name: person.title, url: person.avatar, size: 64),
+              Portrait(name: person.title, url: person.avatar, size: 72),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(person.handle, style: context.type.titleMedium),
-                    const SizedBox(height: 3),
-                    Text(
-                      '${plural(view.postCount, 'post')}, '
-                      '${plural(view.commentCount, 'comment')}'
-                      '${joined == null ? '' : '\nHere since ${joined.year}'}',
-                      style: context.type.bodySmall,
-                    ),
+                    Text(person.title, style: context.type.headlineSmall),
+                    const SizedBox(height: 2),
+                    Text(person.handle, style: context.type.bodySmall),
                   ],
                 ),
               ),
@@ -186,9 +184,17 @@ class _PersonHeader extends StatelessWidget {
             ],
           ),
           if (person.bio?.trim().isNotEmpty ?? false) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             PaperMarkdown(person.bio!, small: true),
           ],
+          const SizedBox(height: 14),
+          const RuledLine(),
+          const SizedBox(height: 12),
+          FigureRow([
+            (compactNumber(view.postCount), 'posts'),
+            (compactNumber(view.commentCount), 'comments'),
+            if (joined != null) ('${joined.year}', 'joined'),
+          ]),
         ],
       ),
     );

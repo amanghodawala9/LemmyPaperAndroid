@@ -69,11 +69,12 @@ class _Results extends ConsumerWidget {
       onRefresh: () => ref.read(provider.notifier).refresh(),
       onLoadMore: () => ref.read(provider.notifier).loadMore(),
       padding: cards
-          ? const EdgeInsets.fromLTRB(12, 12, 12, 32)
+          ? const EdgeInsets.fromLTRB(16, 16, 16, 32)
           : const EdgeInsets.only(bottom: 32),
       separator: cards
-          ? const SizedBox(height: 12)
+          ? const SizedBox(height: 16)
           : const RuledLine(indent: 16),
+      stories: cards,
       emptyTitle: 'No match',
       emptyMessage: 'Nothing found for “${query.text}”.',
       itemBuilder: (_, item, _) => switch (item) {

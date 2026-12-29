@@ -54,6 +54,7 @@ class _DirectoryState extends ConsumerState<_Directory>
       onLoadMore: () => ref.read(provider.notifier).loadMore(),
       padding: const EdgeInsets.only(bottom: 32),
       separator: const RuledLine(indent: 16),
+      stories: false,
       emptyTitle: 'No communities here',
       emptyMessage: widget.listing == ListingType.subscribed
           ? 'Find some under All and subscribe.'

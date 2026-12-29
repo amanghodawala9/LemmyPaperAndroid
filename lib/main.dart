@@ -20,7 +20,7 @@ Future<void> main() async {
   LicenseRegistry.addLicense(() async* {
     for (final (font, file) in [
       ('Crimson Pro', 'CrimsonPro-OFL'),
-      ('Libre Baskerville', 'LibreBaskerville-OFL'),
+      ('Playfair Display', 'PlayfairDisplay-OFL'),
       ('Special Elite', 'SpecialElite-LICENSE'),
     ]) {
       final text = await rootBundle.loadString('assets/google_fonts/$file.txt');

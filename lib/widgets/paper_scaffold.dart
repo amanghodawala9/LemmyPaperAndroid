@@ -14,6 +14,7 @@ class PaperScaffold extends StatelessWidget {
     this.leading,
     this.bottom,
     this.floatingActionButton,
+    this.bottomBar,
     this.toolbarHeight = kToolbarHeight,
     this.centerTitle,
     required this.body,
@@ -29,6 +30,7 @@ class PaperScaffold extends StatelessWidget {
   /// Sits between the title and the rule, usually a [TabBar].
   final PreferredSizeWidget? bottom;
   final Widget? floatingActionButton;
+  final Widget? bottomBar;
   final double toolbarHeight;
   final bool? centerTitle;
   final Widget body;
@@ -36,10 +38,19 @@ class PaperScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hasBar = title != null || titleWidget != null || actions != null;
+    // Text lines get too long to read on tablets and in landscape.
+    final page = Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 680),
+        child: body,
+      ),
+    );
     return PaperTexture(
       child: Scaffold(
         backgroundColor: Colors.transparent,
         floatingActionButton: floatingActionButton,
+        bottomNavigationBar: bottomBar,
         appBar: !hasBar
             ? null
             : AppBar(
@@ -61,7 +72,13 @@ class PaperScaffold extends StatelessWidget {
                   ),
                 ),
               ),
-        body: body,
+        // An AppBar sets the status bar icons itself.
+        body: hasBar
+            ? page
+            : AnnotatedRegion(
+                value: Theme.of(context).appBarTheme.systemOverlayStyle!,
+                child: page,
+              ),
       ),
     );
   }

@@ -62,7 +62,8 @@ Data flows one way: screen → provider → service → `LemmyClient` (Dio).
   shows the same item in step.
 - **Endless lists** extend `PagedNotifier` and render with `PagedListView`.
 - **Look.** Colours live in `theme/paper_palette.dart`, everything else in
-  `theme/app_theme.dart`.
+  `theme/app_theme.dart`. `test/design_test.dart` checks text contrast in both
+  themes and that screens fit small phones, large text and landscape.
 
 ## Good to know
 
@@ -75,5 +76,8 @@ Data flows one way: screen → provider → service → `LemmyClient` (Dio).
   in place, but top-level comments beyond that limit are not reachable.
 - Not included yet: inbox and private messages, editing and deleting,
   reporting, and moderation tools.
+
+The [ui-ux-pro-max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)
+design skill for Claude Code (MIT) is in `.claude/skills`. The app does not use it.
 
 Fonts are bundled in `assets/google_fonts` with their licences.

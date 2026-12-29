@@ -43,6 +43,7 @@ class _CommunityPickerScreenState extends ConsumerState<CommunityPickerScreen> {
         itemBuilder: _tile,
         padding: const EdgeInsets.only(bottom: 32),
         separator: const RuledLine(indent: 16),
+        stories: false,
         emptyTitle: 'No subscriptions yet',
         emptyMessage: 'Search above to find any community.',
       );
@@ -59,6 +60,7 @@ class _CommunityPickerScreenState extends ConsumerState<CommunityPickerScreen> {
         itemBuilder: _tile,
         padding: const EdgeInsets.only(bottom: 32),
         separator: const RuledLine(indent: 16),
+        stories: false,
         emptyTitle: 'No match',
         emptyMessage: 'No community is called “$_text”.',
       );

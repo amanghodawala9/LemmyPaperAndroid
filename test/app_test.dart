@@ -311,7 +311,7 @@ void main() {
       await pumpApp(tester, server);
       await tester.tap(find.text('Story number 1'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Comment'));
+      await tester.tap(find.text('Add a comment'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'Half a thought');
       await tester.pumpAndSettle();

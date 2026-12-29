@@ -13,6 +13,7 @@ import '../utils/format.dart';
 import '../utils/navigation.dart';
 import '../widgets/choice_menu.dart';
 import '../widgets/directory_tiles.dart';
+import '../widgets/figure_row.dart';
 import '../widgets/notices.dart';
 import '../widgets/paged_list_view.dart';
 import '../widgets/paper_image.dart';
@@ -20,8 +21,8 @@ import '../widgets/paper_markdown.dart';
 import '../widgets/paper_scaffold.dart';
 import '../widgets/post_card.dart';
 import '../widgets/ruled_line.dart';
+import '../widgets/wax_seal.dart';
 import 'create_post_screen.dart';
-import 'feed_screen.dart' show ComposeButton;
 
 class CommunityScreen extends ConsumerStatefulWidget {
   const CommunityScreen({super.key, required this.handle});
@@ -111,26 +112,41 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     children: [
+      if (view.community.banner case final banner?)
+        PaperImage(
+          url: thumbnailUrl(banner, 1280),
+          height: 120,
+          width: double.infinity,
+          covered: view.community.nsfw,
+        ),
       Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-        child: Row(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+        child: Column(
           children: [
-            Portrait(
-              name: view.community.title,
-              url: view.community.icon,
-              size: 52,
+            Row(
+              children: [
+                Portrait(
+                  name: view.community.title,
+                  url: view.community.icon,
+                  size: 60,
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(
+                    view.community.handle,
+                    style: context.type.bodyMedium,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                SubscribeButton(view: view),
+              ],
             ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Text(
-                '${view.community.handle}\n'
-                '${plural(view.subscribers, 'subscriber')}, '
-                '${plural(view.posts, 'post')}',
-                style: context.type.bodySmall,
-              ),
-            ),
-            const SizedBox(width: 10),
-            SubscribeButton(view: view),
+            const SizedBox(height: 14),
+            FigureRow([
+              (compactNumber(view.subscribers), 'subscribers'),
+              (compactNumber(view.posts), 'posts'),
+              (compactNumber(view.comments), 'comments'),
+            ]),
           ],
         ),
       ),

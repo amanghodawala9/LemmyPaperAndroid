@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -84,11 +85,14 @@ class _ArrowStamp extends StatelessWidget {
       selected: active,
       label: up ? 'Upvote' : 'Downvote',
       child: InkResponse(
-        onTap: onTap,
+        onTap: () {
+          HapticFeedback.lightImpact();
+          onTap();
+        },
         radius: 24,
         child: SizedBox(
-          width: 44,
-          height: compact ? 40 : 48,
+          width: 48,
+          height: 48,
           child: Center(
             // The stamp lands from above: it starts large and settles.
             child: TweenAnimationBuilder<double>(
@@ -266,7 +270,7 @@ class StampButton extends StatelessWidget {
           child: InkWell(
             onTap: enabled ? onPressed : null,
             child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: dense ? 38 : 48),
+              constraints: BoxConstraints(minHeight: dense ? 40 : 50),
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: dense ? 12 : 18),
                 child: Row(
