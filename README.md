@@ -19,8 +19,7 @@ flutter build apk --release  # build/app/outputs/flutter-apk/app-release.apk
 Release builds are signed with the debug key. Set up your own signing config in
 `android/app/build.gradle.kts` before you distribute the app.
 
-Every push to `main` also builds an APK on GitHub. Open the run under
-**Actions → Build APK** and download `lemmy-paper-apk` from its artifacts. Each
+Every push to `main` also publishes an APK under **Releases** on GitHub. Each
 of those builds has a different debug key, so uninstall the previous one first.
 
 On first launch, enter an instance (default `lemmy.world`) and sign in, or
