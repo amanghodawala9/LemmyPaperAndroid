@@ -36,12 +36,39 @@ jobs:
       - run: flutter analyze
       - run: flutter test
 
+      - name: Unpack the signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+        run: |
+          umask 077
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/release.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=lemmy-paper"
+          } > android/key.properties
+
       # The run number makes every version unique and higher than the last.
       - name: Build APK
         run: |
           flutter build apk --release \
             --build-name="1.0.$GITHUB_RUN_NUMBER" \
             --build-number="$GITHUB_RUN_NUMBER"
+
+      # Android refuses updates signed with another key, so never publish one.
+      - name: Check the signature
+        env:
+          EXPECTED: 2fc75186edf1517c16e92fbd0d316b5e251f1b39ad0800404cd106773fc9a2bc
+        run: |
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tools/apksigner" verify --print-certs \
+            build/app/outputs/flutter-apk/app-release.apk | tee certs.txt
+          grep -q "SHA-256 digest: $EXPECTED" certs.txt
+
+      - name: Remove the signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks" android/key.properties
 
       - name: Publish release
         if: github.ref == 'refs/heads/main'

@@ -16,11 +16,25 @@ flutter test                 # no network needed
 flutter build apk --release  # build/app/outputs/flutter-apk/app-release.apk
 ```
 
-Release builds are signed with the debug key. Set up your own signing config in
-`android/app/build.gradle.kts` before you distribute the app.
+Every push to `main` publishes a signed APK under **Releases** on GitHub, and
+each one installs over the last. Versions up to v1.0.3 used throwaway debug
+keys, so uninstall those once before moving to a newer release.
 
-Every push to `main` also publishes an APK under **Releases** on GitHub. Each
-of those builds has a different debug key, so uninstall the previous one first.
+The certificate's SHA-256 fingerprint, for checking a download with
+`apksigner verify --print-certs`:
+
+```
+2fc75186edf1517c16e92fbd0d316b5e251f1b39ad0800404cd106773fc9a2bc
+```
+
+Your own release builds use the debug key unless `android/key.properties`
+(ignored by git) names a keystore:
+
+```properties
+storeFile=/path/to/release.jks
+storePassword=...
+keyAlias=...
+```
 
 On first launch, enter an instance (default `lemmy.world`) and sign in, or
 choose **Read as a guest**. Add more accounts and instances, and change the
