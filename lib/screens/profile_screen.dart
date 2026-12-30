@@ -175,8 +175,10 @@ class _PersonHeader extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(person.title, style: context.type.headlineSmall),
-                    const SizedBox(height: 2),
-                    Text(person.handle, style: context.type.bodySmall),
+                    if (person.handle != person.title) ...[
+                      const SizedBox(height: 2),
+                      Text(person.handle, style: context.type.bodySmall),
+                    ],
                   ],
                 ),
               ),

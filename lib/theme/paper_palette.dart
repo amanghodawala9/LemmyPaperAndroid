@@ -80,7 +80,7 @@ class PaperPalette extends ThemeExtension<PaperPalette> {
     shadow: Color(0x73000000),
     print: Color(0xFFD9CDB6),
     tape: Color(0x8C9A8255),
-    grain: 0.4,
+    grain: 0.6,
   );
 
   @override

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lemmy_paper/theme/paper_palette.dart';
+import 'package:lemmy_paper/widgets/stamps.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/fake_server.dart';
@@ -128,5 +129,36 @@ void main() {
     await tester.tap(find.text('Front page'));
     await tester.pumpAndSettle();
     expect(find.text('The Lemmy Paper').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('the compose button steps aside while reading', (tester) async {
+    await pumpApp(tester, server(), size: const Size(360, 500));
+    final button = find.byTooltip('Write a post');
+    expect(button.hitTestable(), findsOneWidget);
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
+    await tester.pumpAndSettle();
+    expect(button, findsNothing);
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, 60));
+    await tester.pumpAndSettle();
+    expect(button.hitTestable(), findsOneWidget);
+
+    // Jumping to the top by tapping the section brings it back as well.
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
+    await tester.pumpAndSettle();
+    expect(button, findsNothing);
+    await tester.tap(find.text('Front page'));
+    await tester.pumpAndSettle();
+    expect(button.hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('dense buttons answer to a full-size touch', (tester) async {
+    await pumpApp(tester, server());
+    await tester.tap(find.text('Communities'));
+    await tester.pumpAndSettle();
+    final target = find.ancestor(
+      of: find.text('Subscribe').first,
+      matching: find.byType(StampButton),
+    );
+    expect(tester.getSize(target.first).height, greaterThanOrEqualTo(48));
   });
 }

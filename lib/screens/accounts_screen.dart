@@ -77,7 +77,12 @@ class AccountsScreen extends ConsumerWidget {
                       url: account.avatar,
                     ),
                     title: Text(account.username ?? 'Guest'),
-                    subtitle: Text(account.instance),
+                    // A selected tile would tint this like the title.
+                    subtitle: Text(
+                      account.instance,
+                      style: context.type.bodySmall,
+                    ),
+                    contentPadding: const EdgeInsets.only(left: 16, right: 4),
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -126,18 +131,21 @@ class AccountsScreen extends ConsumerWidget {
                     value: ThemeMode.light,
                     title: Text('Fresh'),
                     subtitle: Text('Cream paper, dark ink'),
+                    secondary: _Swatch([PaperPalette.light]),
                   ),
                   RuledLine(indent: 16),
                   RadioListTile(
                     value: ThemeMode.dark,
                     title: Text('Aged'),
                     subtitle: Text('Dark brown paper, pale ink'),
+                    secondary: _Swatch([PaperPalette.aged]),
                   ),
                   RuledLine(indent: 16),
                   RadioListTile(
                     value: ThemeMode.system,
                     title: Text('Match the device'),
                     subtitle: Text('Aged when the device is in dark mode'),
+                    secondary: _Swatch([PaperPalette.light, PaperPalette.aged]),
                   ),
                 ],
               ),
@@ -155,4 +163,42 @@ class AccountsScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// A sample of each paper stock, printed with a letter in its own ink.
+class _Swatch extends StatelessWidget {
+  const _Swatch(this.stocks);
+  final List<PaperPalette> stocks;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Container(
+      width: 52,
+      height: 40,
+      foregroundDecoration: BoxDecoration(
+        border: Border.all(color: context.paper.inkFaint, width: 0.8),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final stock in stocks)
+            Expanded(
+              child: ColoredBox(
+                color: stock.paper,
+                child: Center(
+                  child: Text(
+                    'a',
+                    textScaler: TextScaler.noScaling,
+                    style: context.type.titleLarge!.copyWith(
+                      color: stock.ink,
+                      height: 1,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
 }

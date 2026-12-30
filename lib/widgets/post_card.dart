@@ -50,7 +50,7 @@ class PostCard extends ConsumerWidget {
     final headline = Text(
       post.name,
       style: (lead ? type.headlineLarge : type.headlineSmall)!.copyWith(
-        color: view.read ? paper.inkSoft : null,
+        color: view.read ? paper.inkFaint : null,
       ),
     );
     // The lead picture runs to the edges of the card. Others are taped on.
@@ -59,6 +59,8 @@ class PostCard extends ConsumerWidget {
     return PaperCard(
       deckled: true,
       seed: id,
+      folded: view.saved,
+      flat: view.read,
       padding: EdgeInsets.zero,
       onTap: () => openPost(context, id, preview: view),
       child: Column(
@@ -262,10 +264,13 @@ class PostActions extends ConsumerWidget {
         const SizedBox(width: 4),
         Icon(LucideIcons.messageSquare, size: 18, color: paper.inkFaint),
         const SizedBox(width: 6),
-        Text(
-          compactNumber(view.commentCount),
-          semanticsLabel: '${view.commentCount} comments',
-          style: AppTheme.stamp(paper.inkSoft, size: 13.5),
+        Padding(
+          padding: AppTheme.stampInset,
+          child: Text(
+            compactNumber(view.commentCount),
+            semanticsLabel: '${view.commentCount} comments',
+            style: AppTheme.stamp(paper.inkSoft, size: 13.5),
+          ),
         ),
         const Spacer(),
         Transform.translate(

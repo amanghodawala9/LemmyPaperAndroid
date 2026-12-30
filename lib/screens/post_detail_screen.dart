@@ -115,7 +115,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
             SliverToBoxAdapter(child: _Article(view: view)),
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
                 child: RuledLine.double(color: context.paper.inkSoft),
               ),
             ),
@@ -296,7 +296,6 @@ class _Article extends StatelessWidget {
           const SizedBox(height: 16),
           const RuledLine(),
           PostActions(view: view),
-          const RuledLine(),
         ],
       ),
     );

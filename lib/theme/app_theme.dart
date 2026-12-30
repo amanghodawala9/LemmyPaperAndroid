@@ -18,6 +18,9 @@ abstract final class AppTheme {
 
   static const double cornerRadius = 4;
 
+  /// Special Elite sits high on its line; this centres it beside icons.
+  static const stampInset = EdgeInsets.only(top: 3);
+
   /// Rubber-stamp lettering.
   static TextStyle stamp(Color color, {double size = 13}) =>
       GoogleFonts.specialElite(
@@ -37,18 +40,22 @@ abstract final class AppTheme {
     ),
   ];
 
-  /// The standard paper cut-out. [shape] swaps in a deckled outline.
-  static ShapeDecoration cardDecoration(PaperPalette p, {ShapeBorder? shape}) =>
-      ShapeDecoration(
-        color: p.raised,
-        shadows: cardShadow(p),
-        shape:
-            shape ??
-            RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(cornerRadius),
-              side: BorderSide(color: p.rule, width: 0.8),
-            ),
-      );
+  /// The standard paper cut-out. [shape] swaps in a deckled outline, [flat]
+  /// lays it flush with the page.
+  static ShapeDecoration cardDecoration(
+    PaperPalette p, {
+    ShapeBorder? shape,
+    bool flat = false,
+  }) => ShapeDecoration(
+    color: flat ? Color.lerp(p.raised, p.paper, 0.75) : p.raised,
+    shadows: flat ? null : cardShadow(p),
+    shape:
+        shape ??
+        RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(cornerRadius),
+          side: BorderSide(color: p.rule, width: 0.8),
+        ),
+  );
 
   static TextTheme _type(PaperPalette p) {
     TextStyle head(double size, {FontWeight weight = FontWeight.w700}) =>

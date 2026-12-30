@@ -77,9 +77,14 @@ class CommunityTile extends ConsumerWidget {
     return _Entry(
       title: c.title,
       image: c.icon,
-      subtitle: '${c.handle} · ${plural(view.subscribers, 'subscriber')}',
+      subtitle: [
+        if (c.handle != c.title) c.handle,
+        plural(view.subscribers, 'subscriber'),
+      ].join(' · '),
       onTap: onPick ?? () => openCommunity(context, c.handle),
-      trailing: onPick == null ? SubscribeButton(view: view) : null,
+      trailing: onPick == null
+          ? SubscribeButton(view: view, quiet: true)
+          : null,
     );
   }
 }
@@ -92,16 +97,21 @@ class PersonTile extends StatelessWidget {
   Widget build(BuildContext context) => _Entry(
     title: view.person.title,
     image: view.person.avatar,
-    subtitle:
-        '${view.person.handle} · ${plural(view.postCount, 'post')}, '
-        '${plural(view.commentCount, 'comment')}',
+    subtitle: [
+      if (view.person.handle != view.person.title) view.person.handle,
+      '${plural(view.postCount, 'post')}, '
+          '${plural(view.commentCount, 'comment')}',
+    ].join(' · '),
     onTap: () => openProfile(context, view.person.handle),
   );
 }
 
 class SubscribeButton extends ConsumerWidget {
-  const SubscribeButton({super.key, required this.view});
+  const SubscribeButton({super.key, required this.view, this.quiet = false});
   final CommunityView view;
+
+  /// Outlined, for lists where every row has one.
+  final bool quiet;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -110,7 +120,8 @@ class SubscribeButton extends ConsumerWidget {
         ref.watch(communityOverlayProvider.select((m) => m[id])) ?? this.view;
     return StampButton(
       dense: true,
-      filled: !view.isFollowing,
+      filled: !quiet,
+      settled: view.isFollowing,
       label: switch (view.subscribed) {
         SubscribedState.subscribed => 'Subscribed',
         SubscribedState.pending => 'Pending',

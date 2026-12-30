@@ -189,15 +189,19 @@ class CommentTile extends ConsumerWidget {
             else
               Row(
                 children: [
-                  VoteStamps(
-                    compact: true,
-                    score: view.score,
-                    myVote: view.myVote,
-                    onVote: (v) => runAsUser(
-                      context,
-                      ref,
-                      'vote',
-                      () => overlay.vote(view, v),
+                  Transform.translate(
+                    // Optical alignment with the text edge.
+                    offset: const Offset(-7, 0),
+                    child: VoteStamps(
+                      compact: true,
+                      score: view.score,
+                      myVote: view.myVote,
+                      onVote: (v) => runAsUser(
+                        context,
+                        ref,
+                        'vote',
+                        () => overlay.vote(view, v),
+                      ),
                     ),
                   ),
                   const Spacer(),
@@ -237,6 +241,9 @@ class CommentCard extends ConsumerWidget {
         ref.watch(commentOverlayProvider.select((m) => m[id])) ?? this.view;
     final overlay = ref.read(commentOverlayProvider.notifier);
     return PaperCard(
+      deckled: true,
+      seed: id,
+      folded: view.saved,
       padding: const EdgeInsets.fromLTRB(16, 13, 16, 2),
       onTap: () => openPost(context, view.comment.postId),
       child: Column(

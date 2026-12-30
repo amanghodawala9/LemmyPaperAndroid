@@ -45,11 +45,14 @@ class VoteStamps extends StatelessWidget {
         ),
         ConstrainedBox(
           constraints: const BoxConstraints(minWidth: 20),
-          child: Text(
-            compactNumber(score),
-            semanticsLabel: '$score points',
-            textAlign: TextAlign.center,
-            style: AppTheme.stamp(tint, size: compact ? 13 : 14.5),
+          child: Padding(
+            padding: AppTheme.stampInset,
+            child: Text(
+              compactNumber(score),
+              semanticsLabel: '$score points',
+              textAlign: TextAlign.center,
+              style: AppTheme.stamp(tint, size: compact ? 13 : 14.5),
+            ),
           ),
         ),
         _ArrowStamp(
@@ -238,6 +241,7 @@ class StampButton extends StatelessWidget {
     this.busy = false,
     this.filled = true,
     this.dense = false,
+    this.settled = false,
   });
 
   final String label;
@@ -249,22 +253,36 @@ class StampButton extends StatelessWidget {
   final bool filled;
   final bool dense;
 
+  /// The choice has been made: pressed in and quiet, but still tappable.
+  final bool settled;
+
   @override
   Widget build(BuildContext context) {
     final paper = context.paper;
     final enabled = onPressed != null && !busy;
     final ink = filled ? paper.stampRed : paper.sepia;
-    final foreground = filled ? paper.raised : ink;
-    return Semantics(
+    final foreground = settled
+        ? paper.inkSoft
+        : filled
+        ? paper.raised
+        : ink;
+    final button = Semantics(
       button: true,
       enabled: enabled,
       child: Opacity(
         opacity: enabled || busy ? 1 : 0.5,
         child: Material(
-          color: filled ? ink : Colors.transparent,
+          color: settled
+              ? paper.sunken
+              : filled
+              ? ink
+              : Colors.transparent,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(3),
-            side: BorderSide(color: ink, width: 1.4),
+            side: BorderSide(
+              color: settled ? paper.rule : ink,
+              width: settled ? 1 : 1.4,
+            ),
           ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -290,8 +308,7 @@ class StampButton extends StatelessWidget {
                     if (busy || icon != null) const SizedBox(width: 9),
                     Flexible(
                       child: Padding(
-                        // Special Elite sits high on its line.
-                        padding: const EdgeInsets.only(top: 3),
+                        padding: AppTheme.stampInset,
                         child: Text(
                           label,
                           style: AppTheme.stamp(
@@ -307,6 +324,17 @@ class StampButton extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+    if (!dense) return button;
+    // Dense buttons look 40 high but answer to the full 48.
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
+      onTap: enabled ? onPressed : null,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: button,
       ),
     );
   }
